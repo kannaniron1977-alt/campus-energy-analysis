@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Campus Energy | Analytics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">⚡</div>
+        <div><strong>Campus<span>Energy</span></strong><small>ANALYTICS PLATFORM</small></div>
+      </div>
+      <div class="nav-label">WORKSPACE</div>
+      <a class="nav-link active" href="/"><span>▦</span> Overview</a>
+      <a class="nav-link" href="#charts"><span>▥</span> Energy analytics</a>
+      <a class="nav-link" href="#records"><span>▤</span> Usage records</a>
+      <div class="sidebar-bottom">
+        <div class="status-dot"></div>
+        <div><b>System operational</b><small>Campus monitoring</small></div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <div class="eyebrow">CAMPUS MANAGEMENT / ANALYTICS</div>
+          <h1>Energy overview</h1>
+          <p class="subheading">Monitor electricity consumption across your campus.</p>
+        </div>
+        <div class="top-actions">
+          <span class="live-pill"><i></i> DEMO DATA</span>
+          <div class="avatar">CA</div>
+        </div>
+      </header>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="flash {{ category }}">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <section class="toolbar">
+        <div><b>Dashboard summary</b><small>Energy usage insights and performance</small></div>
+        <div class="filters">
+          <label>From <input type="date" id="startDate"></label>
+          <label>To <input type="date" id="endDate"></label>
+          <button class="btn btn-dark" id="applyFilter">Apply filter</button>
+          <button class="btn btn-light" id="clearFilter">Reset</button>
+        </div>
+      </section>
+
+      <section class="stat-grid" id="stats">
+        <article class="stat-card">
+          <div class="stat-top"><span>Total energy consumed</span><span class="stat-icon blue">⚡</span></div>
+          <div class="stat-value" id="totalEnergy">--</div><div class="stat-foot">Kilowatt-hours (kWh)</div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-top"><span>Average daily usage</span><span class="stat-icon purple">◷</span></div>
+          <div class="stat-value" id="averageDaily">--</div><div class="stat-foot">Average kWh per day</div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-top"><span>Buildings monitored</span><span class="stat-icon green">▦</span></div>
+          <div class="stat-value" id="buildingCount">--</div><div class="stat-foot">Unique campus buildings</div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-top"><span>Highest consumption</span><span class="stat-icon orange">↗</span></div>
+          <div class="stat-value text-value" id="highestBuilding">--</div><div class="stat-foot">Building with most usage</div>
+        </article>
+      </section>
+
+      <section class="chart-grid" id="charts">
+        <article class="panel large-panel">
+          <div class="panel-heading"><div><h2>Daily energy consumption</h2><p>Campus-wide usage over time</p></div><span class="chart-tag">DAILY TREND</span></div>
+          <div class="chart-wrap"><canvas id="dailyChart"></canvas></div>
+        </article>
+        <article class="panel">
+          <div class="panel-heading"><div><h2>Usage by building</h2><p>Consumption comparison</p></div></div>
+          <div class="chart-wrap doughnut-wrap"><canvas id="buildingChart"></canvas></div>
+          <div id="buildingLegend" class="building-legend"></div>
+        </article>
+      </section>
+
+      <section class="lower-grid">
+        <article class="panel" id="records">
+          <div class="panel-heading"><div><h2>Recent usage records</h2><p>Latest readings in the selected period</p></div><span class="chart-tag">LATEST 12</span></div>
+          <div class="table-scroll">
+            <table><thead><tr><th>DATE</th><th>BUILDING</th><th>ENERGY USED</th></tr></thead>
+              <tbody id="recordsBody"><tr><td colspan="3">Loading...</td></tr></tbody>
+            </table>
+          </div>
+        </article>
+        <article class="panel insight-panel">
+          <div class="insight-icon">✦</div>
+          <h2>Energy saving insight</h2>
+          <p id="insightText">Analyzing your campus energy usage...</p>
+          <div class="tip"><b>Tip</b><span>Switch off lights, fans and lab equipment when they are not in use. Review high-consumption buildings regularly.</span></div>
+        </article>
+      </section>
+
+      <section class="panel upload-panel">
+        <div class="upload-copy"><div class="upload-symbol">⇧</div><div><h2>Upload campus dataset</h2><p>Import your own CSV file to update the dashboard.</p></div></div>
+        <form action="/upload" method="POST" enctype="multipart/form-data" class="upload-form">
+          <input type="file" name="file" accept=".csv" required>
+          <button class="btn btn-dark" type="submit">Upload CSV</button>
+          <a href="/reset" class="reset-link">Restore demo data</a>
+        </form>
+        <div class="format-note">Required CSV columns: <code>Date</code>, <code>Building</code>, <code>Energy_kWh</code></div>
+      </section>
+      <footer>CampusEnergy Analytics <span>Academic mini-project · Sample data for demonstration</span></footer>
+    </main>
+  </div>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
